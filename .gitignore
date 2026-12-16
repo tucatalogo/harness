@@ -1,0 +1,8 @@
+.env
+credentials/*
+!credentials/README.md
+
+# Skills instaladas con `npx skills add tucatalogo/skills`
+.agents/
+.claude/skills/
+skills-lock.json
