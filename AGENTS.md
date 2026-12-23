@@ -11,6 +11,9 @@ Usa las skills de [tucatalogo/skills](https://github.com/tucatalogo/skills)
 
 - `armar-catalogo`: armar o rediseñar la página de un negocio.
 - `tucatalogo-api`: leer o cambiar los datos reales del negocio.
+- `tucatalogo-ayuda`: explicar cómo se configura algo en el portal
+  ("¿cómo pongo productos con varias variantes?"), leyendo la wiki
+  oficial. Úsala antes de responder de memoria sobre el portal.
 
 Si no están instaladas, pide al usuario que corra ese comando antes de
 seguir.

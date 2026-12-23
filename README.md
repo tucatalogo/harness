@@ -29,6 +29,7 @@ hablándole a la IA.
    - "Revisa que mi api key funcione."
    - "Muéstrame las líneas de mi catálogo."
    - "Arma el catálogo de una panadería en Medellín."
+   - "¿Cómo pongo un producto con varias tallas y colores?"
 
 Para armar un catálogo de prueba no necesitas api key.
 
