@@ -17,12 +17,15 @@ seguir.
 
 ## Credenciales y configuración
 
-- La api key va en `credentials/api-key.csv` (el CSV del portal, sin
-  editar) o en `.env` (`TUCATALOGO_TENANT_ID`, `TUCATALOGO_API_KEY`). Ver
+- Cada negocio es un CSV del portal, sin editar, dentro de `credentials/`
+  (cualquier nombre `.csv`). El CSV trae el id, la api key, la URL de la
+  API y el nombre del negocio. Ver
   [credentials/README.md](credentials/README.md).
-- `TUCATALOGO_API_URL` cambia la API a la que se conecta. Si no está, se
-  usa `https://api.tucatalogo.co`.
-- Nunca leas en voz alta, imprimas ni copies la api key a otro archivo.
+- Puede haber varios negocios. `tc-api.sh negocios` los lista; usa el que
+  el usuario nombre con `TUCATALOGO_NEGOCIO=<nombre>`, y si no nombra
+  ninguno, pregúntale cuál.
+- Nunca abras los CSV, ni leas en voz alta, imprimas o copies la api key a
+  otro archivo: el script los lee.
 
 ## Reglas
 

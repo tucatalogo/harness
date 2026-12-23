@@ -20,8 +20,10 @@ hablándole a la IA.
    npx skills add tucatalogo/skills
    ```
 
-3. **Pon tu api key** en `credentials/api-key.csv`. Cómo sacarla:
-   [credentials/README.md](credentials/README.md).
+3. **Pon tu api key**: descarga el CSV del portal y cópialo, sin
+   editarlo, a la carpeta `credentials/`. Cómo sacarlo:
+   [credentials/README.md](credentials/README.md). Si manejas varios
+   negocios, pon un CSV por cada uno.
 
 4. **Abre tu IA** en esta carpeta y pídele, por ejemplo:
    - "Revisa que mi api key funcione."
@@ -32,14 +34,16 @@ Para armar un catálogo de prueba no necesitas api key.
 
 ## Configuración
 
-Copia `.env.example` a `.env` si quieres cambiar algo:
+No hace falta: el CSV trae todo, incluida la URL de la API de tu
+plataforma. Si quieres cambiar algo, copia `.env.example` a `.env`:
 
 | Variable | Para qué | Por defecto |
 |---|---|---|
-| `TUCATALOGO_API_URL` | API a la que se conecta | `https://api.tucatalogo.co` |
+| `TUCATALOGO_NEGOCIO` | Negocio a usar si hay varios CSV | la IA te pregunta |
+| `TUCATALOGO_CREDENTIALS` | Usar solo este CSV | todos los de `credentials/` |
 | `TUCATALOGO_TENANT_ID` | Id de tu negocio, en vez del CSV | del CSV |
 | `TUCATALOGO_API_KEY` | Tu api key, en vez del CSV | del CSV |
-| `TUCATALOGO_CREDENTIALS` | Ruta del CSV | `credentials/api-key.csv` |
+| `TUCATALOGO_API_URL` | API, solo si el CSV no la trae | `https://api.tucatalogo.co` |
 
 `credentials/` y `.env` nunca se suben a GitHub.
 
