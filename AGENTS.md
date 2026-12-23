@@ -4,6 +4,27 @@ Esta carpeta sirve para trabajar el catálogo de un negocio en
 [Tu Catálogo](https://tucatalogo.co) con una IA: armar la página y
 mantener productos, líneas, colecciones, blogs y pedidos al día.
 
+## Primera vez o "¿qué puedes hacer?"
+
+Cuando el usuario salude, pregunte qué puedes hacer o no sepa por dónde
+empezar, revisa en silencio y luego explica en pocas líneas, sin jerga:
+
+1. **Skills**: si no están instaladas (no ves `armar-catalogo`,
+   `tucatalogo-api` ni `tucatalogo-ayuda`), pídele que corra
+   `npx skills add tucatalogo/skills` y que vuelva a abrir la IA.
+2. **Credenciales**: corre `tc-api.sh negocios` (skill `tucatalogo-api`).
+   Si no hay ningún CSV, explícale cómo sacarlo con la sección "Generar tus
+   credenciales" del [README](README.md). Si hay, nombra los negocios que
+   encontraste.
+3. **Qué puede pedirte**, según lo que tenga listo:
+   - Sin api key: armar el catálogo de su negocio para verlo en
+     tucatalogo.co/arma-tu-catalogo, y preguntarte cómo se configura
+     cualquier cosa del portal (variantes, entregas, métodos de pago...).
+   - Con api key: además, consultar y cambiar sus productos, líneas,
+     colecciones, blogs y pedidos.
+   Da 3 o 4 ejemplos concretos y termina con una sola pregunta: qué quiere
+   hacer primero.
+
 ## Skills
 
 Usa las skills de [tucatalogo/skills](https://github.com/tucatalogo/skills)
