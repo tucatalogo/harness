@@ -4,19 +4,38 @@ Esta carpeta sirve para trabajar el catálogo de un negocio en
 [Tu Catálogo](https://tucatalogo.co) con una IA: armar la página y
 mantener productos, líneas, colecciones, blogs y pedidos al día.
 
+Sirve para dos tipos de negocio, que usan el mismo portal pero tienen wikis
+distintas:
+
+- **Tu Catálogo**: la tienda está en `tunegocio.tucatalogo.co` y el portal
+  es `portal.tucatalogo.co`. Wiki: https://tucatalogo.co/wiki
+- **Ecommerce a la medida**: una tienda con dominio propio construida sobre
+  Tu Catálogo (por ejemplo `tutienda.com`, con su portal en
+  `portal.tutienda.com`). Wiki: https://tucatalogo.co/wiki/ecommerce-a-la-medida
+
 ## Primera vez o "¿qué puedes hacer?"
 
 Cuando el usuario salude, pregunte qué puedes hacer o no sepa por dónde
 empezar, revisa en silencio y luego explica en pocas líneas, sin jerga:
 
-1. **Skills**: si no están instaladas (no ves `armar-catalogo`,
+1. **Tipo de negocio**: si hay credenciales (paso 3), cada negocio dice el
+   suyo por la URL de su API: `https://api.tucatalogo.co` es Tu Catálogo;
+   cualquier otra, un ecommerce a la medida. Si no hay credenciales, busca
+   `TUCATALOGO_PLATAFORMA` con `grep '^TUCATALOGO_PLATAFORMA=' .env` (solo
+   esa línea: `.env` puede tener llaves). Si tampoco está, pregúntale una
+   sola vez: "¿Tu tienda está en tucatalogo.co o es un ecommerce a la
+   medida con dominio propio?", y guarda la respuesta en `.env` como
+   `TUCATALOGO_PLATAFORMA=tucatalogo` o `TUCATALOGO_PLATAFORMA=ecommerce`
+   (crea el archivo si no existe, sin tocar otras líneas). De eso depende
+   qué wiki usas y qué temas aplican.
+2. **Skills**: si no están instaladas (no ves `armar-catalogo`,
    `tucatalogo-api` ni `tucatalogo-ayuda`), pídele que corra
    `npx skills add tucatalogo/skills` y que vuelva a abrir la IA.
-2. **Credenciales**: corre `tc-api.sh negocios` (skill `tucatalogo-api`).
+3. **Credenciales**: corre `tc-api.sh negocios` (skill `tucatalogo-api`).
    Si no hay ningún CSV, explícale cómo sacarlo con la sección "Generar tus
    credenciales" del [README](README.md). Si hay, nombra los negocios que
    encontraste.
-3. **Qué puede pedirte**, según lo que tenga listo:
+4. **Qué puede pedirte**, según lo que tenga listo:
    - Sin api key: armar el catálogo de su negocio para verlo en
      tucatalogo.co/arma-tu-catalogo, y preguntarte cómo se configura
      cualquier cosa del portal (variantes, entregas, métodos de pago...).
@@ -34,7 +53,8 @@ Usa las skills de [tucatalogo/skills](https://github.com/tucatalogo/skills)
 - `tucatalogo-api`: leer o cambiar los datos reales del negocio.
 - `tucatalogo-ayuda`: explicar cómo se configura algo en el portal
   ("¿cómo pongo productos con varias variantes?"), leyendo la wiki
-  oficial. Úsala antes de responder de memoria sobre el portal.
+  oficial del tipo de negocio (`TUCATALOGO_PLATAFORMA`). Úsala antes de
+  responder de memoria sobre el portal.
 
 Si no están instaladas, pide al usuario que corra ese comando antes de
 seguir.
@@ -56,5 +76,8 @@ seguir.
 - Consultar (GET) corre libre. Crear, editar o borrar cambia datos reales:
   muestra el cambio y pide confirmación antes.
 - Una pregunta a la vez cuando falte información del negocio.
+- Si la wiki no cubre algo, dilo y remite a
+  https://tucatalogo.co/como-te-ayudamos: por WhatsApp el equipo atiende
+  planes, pagos, acceso a la cuenta y fallas, no cómo configurar algo.
 - Textos para el cliente final: en español de Colombia, cortos y
   concretos, tuteando.

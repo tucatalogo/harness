@@ -26,8 +26,11 @@ hablándole a la IA.
    [Generar tus credenciales](#generar-tus-credenciales)). Para armar un
    catálogo de prueba o preguntar cómo se configura algo no la necesitas.
 
-4. **Abre tu IA** en esta carpeta y pregúntale "¿qué puedes hacer?", o
-   pídele directo, por ejemplo:
+4. **Abre tu IA** en esta carpeta y pregúntale "¿qué puedes hacer?". Si no
+   pusiste api key, la primera vez te pregunta si tu tienda está en
+   tucatalogo.co o es un ecommerce a la medida con dominio propio, para
+   usar la wiki que te corresponde. También puedes pedirle directo, por
+   ejemplo:
    - "Revisa que mi api key funcione."
    - "Muéstrame las líneas de mi catálogo."
    - "Arma el catálogo de una panadería en Medellín."
