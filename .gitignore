@@ -6,3 +6,6 @@ credentials/*
 .agents/
 .claude/skills/
 skills-lock.json
+
+# Trabajo local del centro de control (fotos y resultados)
+workflow/
