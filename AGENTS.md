@@ -71,10 +71,34 @@ seguir.
 - Nunca abras los CSV, ni leas en voz alta, imprimas o copies la api key a
   otro archivo: el script los lee.
 
+## Cambios a un tenant
+
+Un **stack** es la plataforma (`tucatalogo`) y un **tenant** es la tienda
+dentro de ella.
+
+1. **Todo cambio se hace con `record-change`**, que lo deja anotado en
+   `workflow/<id-del-tenant>/`. No uses `tc-api.sh` para crear, editar o
+   borrar, aunque la skill `tucatalogo-api` lo indique: solo para
+   consultar. Opciones: `node scripts/record-change/main.js --help`.
+2. **Un pedido a la vez.** Un pedido puede tocar muchas cosas si es la
+   misma acción con el mismo fin (subir el precio de 40 productos). Si
+   piden varias cosas distintas, van una por una.
+   - Ponle un `--title` claro: "Cambio de precio: línea Panes", "Creación
+     de línea Y", "Mejora de keywords: producto X", "Carga de productos".
+   - Córrelo sin `--yes`, copia en tu respuesta lo que muestra, tal cual,
+     y pregunta si lo haces.
+   - Solo cuando lo aprueben, repite el mismo comando con `--yes` y copia
+     el resultado. Si cambia algo, muéstralo y pregunta de nuevo.
+   - No preguntes el porqué. Si ya lo dijeron, ponlo en `--reason`.
+3. **Si dan un enlace, busca tú el producto**, sin pedir el ID: abre la
+   página, toma el SKU y consulta `GET /api/products?sku=<sku>`. Revisa
+   que el nombre coincida y que la página sea del tenant en el que estás
+   trabajando.
+
 ## Reglas
 
 - Consultar (GET) corre libre. Crear, editar o borrar cambia datos reales:
-  muestra el cambio y pide confirmación antes.
+  sigue [Cambios a un tenant](#cambios-a-un-tenant).
 - Una pregunta a la vez cuando falte información del negocio.
 - Si la wiki no cubre algo, dilo y remite a
   https://tucatalogo.co/como-te-ayudamos: por WhatsApp el equipo atiende

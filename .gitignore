@@ -9,3 +9,6 @@ skills-lock.json
 
 # Trabajo local del centro de control (fotos y resultados)
 workflow/
+
+# Imágenes y archivos de cada tenant (solo en este computador)
+assets/

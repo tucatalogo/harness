@@ -5,6 +5,16 @@ y trabajar el catálogo de tu negocio en [Tu Catálogo](https://tucatalogo.co):
 armar la página, subir productos, ordenar líneas y revisar pedidos,
 hablándole a la IA.
 
+## Qué necesitas
+
+| Qué | Para qué |
+|---|---|
+| Una IA que trabaje en carpetas (Claude Code, Codex, Cursor u otra) | Hablarle en vez de usar comandos |
+| [Node.js](https://nodejs.org) 20.12 o más nuevo | Instalar las skills y hacer cambios en tu tienda |
+| [Git](https://git-scm.com), solo en Windows | Trae Bash, que usan las skills. En Mac y Linux ya viene |
+| Las skills de Tu Catálogo | Que la IA sepa usar tu catálogo (paso 2) |
+| Una api key | Solo para ver o cambiar los datos de tu tienda (paso 3) |
+
 ## Empezar
 
 1. **Descarga esta carpeta.** Sin terminal:
@@ -16,7 +26,7 @@ hablándole a la IA.
    cd harness
    ```
 
-2. **Instala las skills** (necesitas [Node.js](https://nodejs.org)):
+2. **Instala las skills:**
 
    ```bash
    npx skills add tucatalogo/skills
@@ -71,6 +81,63 @@ Cuidados:
 
 Más detalle, incluidos los CSV descargados antes de diciembre de 2026:
 [credentials/README.md](credentials/README.md).
+
+## Cambios en tu tienda y su historial
+
+`scripts/record-change` hace un cambio en tu tienda y deja anotado qué
+cambió. Dos palabras que vas a ver:
+
+- **Stack**: la plataforma, por ejemplo `tucatalogo`.
+- **Tenant**: tu tienda dentro de esa plataforma.
+
+Funciona en dos pasos:
+
+1. **Muestra el cambio**, sin tocar nada:
+
+   ```bash
+   node scripts/record-change/main.js --title "Cambio de precio: Pan integral" PUT /api/products/12/prices '{"price":9000}'
+   ```
+
+   > ## ✏️ Cambio de precio: Pan integral
+   >
+   > | Producto | Campo | Antes | Después |
+   > |---|---|---|---|
+   > | Pan integral | Precio | 8.000 | 9.000 |
+   >
+   > Todavía no se ha cambiado nada.
+
+2. **Lo hace**, si repites el comando con `--yes` al final.
+
+Puede llevar varios cambios a la vez si son del mismo tipo, por ejemplo el
+precio de 40 productos. Todas las opciones:
+`node scripts/record-change/main.js --help`.
+
+Cada cambio queda en un archivo con la fecha, lo que había antes, lo que
+quedó y si funcionó:
+
+```
+workflow/<id-del-tenant>/2026-12-27-1530-updated-product-pan-integral.md
+```
+
+- Solo se anotan los cambios hechos con `record-change`, no los que haces
+  en el portal.
+- `workflow/` (historial) y `assets/` (imágenes y archivos de cada tenant)
+  se quedan en tu computador: nunca se suben a GitHub.
+- De los blogs no se guarda cómo estaba el contenido, porque la API no
+  deja leerlo.
+
+Para modificar el script, cada archivo de `scripts/record-change/` tiene
+una tarea:
+
+| Archivo | Qué hace |
+|---|---|
+| `main.js` | Los pasos, en orden |
+| `input.js` | Lee lo que se pidió y lo valida |
+| `change.js` | Identifica qué se cambia y compara el antes y el después |
+| `tenant.js` | Identifica el tenant y el stack |
+| `api.js` | Habla con la API, a través de la skill `tucatalogo-api` |
+| `preview.js` | Lo que ves antes de aprobar y al terminar |
+| `record.js` | El archivo que queda en `workflow/` |
 
 ## Configuración
 
