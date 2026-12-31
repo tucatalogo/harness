@@ -2,7 +2,8 @@
 
 Una carpeta lista para abrir con tu IA (Claude Code, Codex, Cursor u otra)
 y trabajar el catálogo de tu negocio en [Tu Catálogo](https://tucatalogo.co):
-armar la página, subir productos, ordenar líneas y revisar pedidos,
+armar la página, subir productos, ordenar líneas, revisar pedidos y cambiar
+la página de tu catálogo,
 hablándole a la IA.
 
 ## Qué necesitas
@@ -43,6 +44,7 @@ hablándole a la IA.
    ejemplo:
    - "Revisa que mi api key funcione."
    - "Muéstrame las líneas de mi catálogo."
+   - "Pon un carrusel de Navidad de primero en mi catálogo."
    - "Arma el catálogo de una panadería en Medellín."
    - "¿Cómo pongo un producto con varias tallas y colores?"
 
@@ -108,6 +110,11 @@ Funciona en dos pasos:
 
 2. **Lo hace**, si repites el comando con `--yes` al final.
 
+También cambia **la página de tu catálogo**, la que armas con bloques:
+`tunegocio.tucatalogo.co` o, en un ecommerce a la medida, `tutienda.com/go`
+(no la página de inicio). Antes de aprobar ves cómo queda, bloque por bloque:
+qué es nuevo, qué cambia, qué se mueve y qué se quita.
+
 Puede llevar varios cambios a la vez si son del mismo tipo, por ejemplo el
 precio de 40 productos. Todas las opciones:
 `node scripts/record-change/main.js --help`.
@@ -134,6 +141,7 @@ una tarea:
 | `main.js` | Los pasos, en orden |
 | `input.js` | Lee lo que se pidió y lo valida |
 | `change.js` | Identifica qué se cambia y compara el antes y el después |
+| `catalog.js` | La página del catálogo: la lee, la valida y muestra cómo queda |
 | `tenant.js` | Identifica el tenant y el stack |
 | `api.js` | Habla con la API, a través de la skill `tucatalogo-api` |
 | `preview.js` | Lo que ves antes de aprobar y al terminar |

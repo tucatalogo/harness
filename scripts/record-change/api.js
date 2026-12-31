@@ -4,6 +4,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const { readCatalog } = require("./catalog");
 const { fail, isObject } = require("./change");
 
 let tcApi;
@@ -71,6 +72,7 @@ function callApi(tenant, method, url, body) {
 
 function readEntity(tenant, target) {
   if (!target.id) return {};
+  if (target.collection === "catalog") return readCatalog(callApi, tenant);
   if (target.collection === "blogs") {
     // The API has no GET for one blog: look for it in the list.
     for (let page = 1, pages = 1; page <= pages; page++) {

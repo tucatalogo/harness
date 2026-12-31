@@ -9,11 +9,14 @@ nada de lo que pongas aquí se sube a GitHub (salvo este README).
    [portal.tucatalogo.co](https://portal.tucatalogo.co)).
 2. Ve a **Configuración → API Keys** y toca **Nueva api key**. Tu plan
    debe incluir API (en Tu Catálogo, Pro o Premium).
-3. Ponle un nombre, elige cuándo vence y toca **Descargar**. Se baja un
-   archivo `api-key-<negocio>-<prefijo>.csv`.
+3. Ponle un nombre, elige cuándo vence, marca los permisos, créala y toca
+   **Descargar**. Se baja un archivo `api-key-<negocio>-<prefijo>.csv`.
 
 La api key solo se muestra una vez. Si no la descargaste, revócala y crea
-otra. Tiene los mismos permisos que el usuario que la crea.
+otra. Solo puede hacer lo que marcaste en los permisos, y no se cambian
+después: si te falta uno, crea otra. Para cambiar la página de tu catálogo
+marca los de los grupos **Ver la página del catálogo** y **Editar la página
+del catálogo**.
 
 ## Guardarla
 

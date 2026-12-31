@@ -1,5 +1,6 @@
 // What the user reads: before approving and when it is done. In Spanish.
 
+const { previewCatalog } = require("./catalog");
 const { UNKNOWN, isObject, oneLine, requestedRows, same } = require("./change");
 
 const LABELS = {
@@ -10,6 +11,7 @@ const LABELS = {
   order: ["pedido", "pedidos"],
   brand: ["marca", "marcas"],
   reference: ["referencia", "referencias"],
+  catalog: ["cambio en la página del catálogo", "cambios en la página del catálogo"],
 };
 const ACTIONS = {
   created: { icon: "➕", verb: "Crear" },
@@ -162,6 +164,7 @@ function previewUpdates(heading, items) {
 }
 
 function previewTable(action, entity, items) {
+  if (entity === "catalog") return previewCatalog(items, markdownTable);
   const heading = capital(entityLabel(entity, 1));
   if (action === "deleted") {
     return markdownTable([heading, "Identificador"], items.map(({ target }) => [oneLine(target.name), target.label]));
@@ -187,7 +190,10 @@ function previewTable(action, entity, items) {
   return hidden.length ? `${table}\n\nTambién se llenan: ${hidden.join(", ")}.` : table;
 }
 
-const defaultTitle = (action, entity, name) => `${ACTIONS[action].verb} ${entityLabel(entity, 1)}: ${oneLine(name)}`;
+const defaultTitle = (action, entity, name) =>
+  entity === "catalog"
+    ? "Cambio en la página del catálogo"
+    : `${ACTIONS[action].verb} ${entityLabel(entity, 1)}: ${oneLine(name)}`;
 
 function renderPreview({ tenant, action, entity, items, options, title }) {
   const { icon, verb } = ACTIONS[action];
@@ -195,7 +201,7 @@ function renderPreview({ tenant, action, entity, items, options, title }) {
     `## ${icon} ${title}`,
     "",
     `**Tenant:** ${tenant.name || tenant.id} · **Stack:** ${tenant.stack}`,
-    `**Qué se hará:** ${verb.toLowerCase()} ${count(entity, items.length)}`,
+    `**Qué se hará:** ${verb.toLowerCase()} ${entity === "catalog" ? oneLine(items[0].target.name) : count(entity, items.length)}`,
   ];
   if (options.reason) lines.push(`**Por qué:** ${oneLine(options.reason)}`);
   lines.push("", previewTable(action, entity, items), "");

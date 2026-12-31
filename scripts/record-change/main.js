@@ -5,6 +5,7 @@
 const fs = require("fs");
 const path = require("path");
 const { callApi, checkTools, readEntity } = require("./api");
+const { addProductNames, checkCatalogChange, readCatalogUrl } = require("./catalog");
 const { describeTarget, fail, isObject, oneLine } = require("./change");
 const { parseArgs, readChanges } = require("./input");
 const { defaultTitle, renderPreview, renderSummary } = require("./preview");
@@ -35,6 +36,12 @@ Options:
   --without-before     Go ahead even if the current data cannot be read
   --yes                Make the change
 
+The catalog page (blocks and display mode; /go in a custom ecommerce) is
+saved whole: send every block, not only the ones that change.
+  PATCH /api/catalog/display-mode {"displayMode":"segments"}
+  PUT /api/catalog/segments {"segments":[...]}
+Both can go in one list, the mode first.
+
 In a list, one failure does not stop the rest. It stops after 3 failures
 in a row, or when the api key is rejected.`;
 
@@ -60,6 +67,7 @@ if (targets.some((target) => target.action !== action || target.entity !== entit
       "Split it into separate requests.",
   );
 }
+if (entity === "catalog") changes.forEach(checkCatalogChange);
 const tenant = resolveTenant(options.tenant);
 const now = new Date();
 
@@ -68,6 +76,7 @@ const items = changes.map((change, i) => {
   if (action !== "created") {
     const current = readEntity(tenant, item.target);
     item.before = current.data;
+    item.names = current.names;
     item.partial = current.partial;
     if (!item.before) item.notes.push("the data before the change could not be read");
     if (item.partial) item.notes.push("the API only returns part of this entity, so the data before may be incomplete");
@@ -77,6 +86,15 @@ const items = changes.map((change, i) => {
   item.target.slug = source.slug || source.name || source.title || item.target.label;
   return item;
 });
+
+if (entity === "catalog") {
+  const url = readCatalogUrl(callApi, tenant);
+  for (const item of items) {
+    item.target.name = `la página del catálogo${url ? ` (${url})` : ""}`;
+    item.target.slug = item.target.label;
+    addProductNames(callApi, tenant, item.names, item.body);
+  }
+}
 
 const unread = items.filter((item) => action !== "created" && !item.before);
 if (unread.length && !options.withoutBefore) {
@@ -135,7 +153,9 @@ for (const [i, item] of items.entries()) {
   }
   failuresInARow = item.status === "ok" ? 0 : failuresInARow + 1;
   const keyRejected = [401, 403].includes(item.response.status);
-  if (keyRejected || failuresInARow >= MAX_FAILURES_IN_A_ROW) {
+  // The blocks depend on the mode: if one fails, the next no longer applies.
+  const pageFailed = entity === "catalog" && item.status !== "ok";
+  if (keyRejected || pageFailed || failuresInARow >= MAX_FAILURES_IN_A_ROW) {
     for (const later of items.slice(i + 1)) later.status = "not attempted";
     break;
   }

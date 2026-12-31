@@ -9,6 +9,7 @@ const ENTITIES = {
   orders: "order",
   brands: "brand",
   references: "reference",
+  catalog: "catalog",
 };
 
 function fail(message) {
@@ -25,7 +26,10 @@ function describeTarget({ method, url, body }) {
   const [collection, id, ...rest] = url.split("?")[0].replace(/^\/api\//, "").split("/").filter(Boolean);
   if (!collection) fail("PATH does not name an entity.");
   const target = { collection, entity: ENTITIES[collection] || collection, id: id || "", label: id || "" };
-  if (id === "massive") {
+  if (collection === "catalog") {
+    // There is only one page per tenant: the label is the part that changes.
+    target.id = "catalog";
+  } else if (id === "massive") {
     target.id = "";
     target.label = ["massive", ...rest].join("-");
   } else if (id === "assign") {

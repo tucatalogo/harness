@@ -2,7 +2,8 @@
 
 Esta carpeta sirve para trabajar el catálogo de un negocio en
 [Tu Catálogo](https://tucatalogo.co) con una IA: armar la página y
-mantener productos, líneas, colecciones, blogs y pedidos al día.
+mantener productos, líneas, colecciones, blogs, pedidos y la página del
+catálogo al día.
 
 Sirve para dos tipos de negocio, que usan el mismo portal pero tienen wikis
 distintas:
@@ -40,7 +41,7 @@ empezar, revisa en silencio y luego explica en pocas líneas, sin jerga:
      tucatalogo.co/arma-tu-catalogo, y preguntarte cómo se configura
      cualquier cosa del portal (variantes, entregas, métodos de pago...).
    - Con api key: además, consultar y cambiar sus productos, líneas,
-     colecciones, blogs y pedidos.
+     colecciones, blogs, pedidos y la página del catálogo.
    Da 3 o 4 ejemplos concretos y termina con una sola pregunta: qué quiere
    hacer primero.
 
@@ -94,6 +95,13 @@ dentro de ella.
    página, toma el SKU y consulta `GET /api/products?sku=<sku>`. Revisa
    que el nombre coincida y que la página sea del tenant en el que estás
    trabajando.
+4. **La página del catálogo** (bloques, banners, carruseles, modo): en Tu
+   Catálogo es `<tenant>.tucatalogo.co`; en un ecommerce a la medida es
+   siempre `/go` del dominio propio, nunca su página de inicio. Lee antes
+   `references/catalogo.md` de la skill `tucatalogo-api`.
+   - `PUT /api/catalog/segments` reemplaza todo: envía todos los bloques,
+     también los que no cambian y con su `id`.
+   - Si además cambia el modo, van los dos en una lista, primero el modo.
 
 ## Reglas
 
