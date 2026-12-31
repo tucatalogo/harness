@@ -96,16 +96,17 @@ dentro de ella.
    página, toma el SKU y consulta `GET /api/products?sku=<sku>`. Revisa
    que el nombre coincida y que la página sea del tenant en el que estás
    trabajando.
-4. **La página del catálogo** (bloques, modo, descripción): en Tu
+4. **La página del catálogo** (diseño y perfil del negocio): en Tu
    Catálogo es `<tenant>.tucatalogo.co`; en un ecommerce a la medida es
    siempre `/go` del dominio propio, nunca su página de inicio. Lee antes
    `references/catalogo.md` de la skill `tucatalogo-api`.
-   - `PUT /api/catalog/segments` reemplaza todo: envía todos los bloques,
-     también los que no cambian y con su `id`.
-   - La descripción del negocio (el texto del encabezado) se cambia con
-     `PATCH /api/settings/branding`. No queda en el historial de versiones.
-   - Si cambia más de una cosa, van en una lista: modo, bloques y
-     descripción, en ese orden.
+   - `PATCH /api/catalog` guarda el diseño: modo, bloques, colores,
+     encabezado, tarjetas y buscador. Lo que cambie va en un solo envío.
+   - `segments` reemplaza todos los bloques: envía también los que no
+     cambian, con su `id`.
+   - `PATCH /api/catalog/profile` guarda nombre, descripción, logos y
+     redes. No queda en el historial de versiones. El WhatsApp solo se
+     cambia en el portal.
 
 ## Reglas
 

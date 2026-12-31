@@ -26,11 +26,9 @@ function describeTarget({ method, url, body }) {
   const [collection, id, ...rest] = url.split("?")[0].replace(/^\/api\//, "").split("/").filter(Boolean);
   if (!collection) fail("PATH does not name an entity.");
   const target = { collection, entity: ENTITIES[collection] || collection, id: id || "", label: id || "" };
-  if (collection === "settings" && id === "branding") {
-    // The description of the business is part of the catalog page.
-    Object.assign(target, { collection: "catalog", entity: "catalog", id: "catalog", label: "description" });
-  } else if (collection === "catalog") {
+  if (collection === "catalog") {
     // There is only one page per tenant: the label is the part that changes.
+    target.label = id || "page";
     target.id = "catalog";
   } else if (id === "massive") {
     target.id = "";

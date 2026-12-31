@@ -38,6 +38,40 @@ const REFERENCES = {
   lines: { read: "lines", saved: "lineSlugs", key: "slug", label: "name", unnamed: "línea" },
 };
 
+// Everything else that can be saved, and is kept in workflow/ as it was.
+const FIELDS_READ = [
+  "displayMode",
+  "stackColors",
+  "showSearchBar",
+  "productItemDesign",
+  "headerDesign",
+  "businessName",
+  "businessDescription",
+  "logoIconUrl",
+  "logoHorizontalUrl",
+  "socialNetworks",
+];
+const LABELS = {
+  showSearchBar: "Buscador",
+  productItemDesign: "Tarjetas de producto",
+  headerDesign: "Encabezado",
+  businessName: "Nombre del negocio",
+  businessDescription: "Descripción del negocio",
+  logoIconUrl: "Logo",
+  logoHorizontalUrl: "Logo horizontal",
+  socialNetworks: "Redes",
+};
+const COLORS = {
+  primary: "Color primario",
+  secondary: "Color secundario",
+  emphasis: "Color de énfasis",
+  background: "Color de fondo",
+  details: "Color de detalles",
+  text: "Color del texto",
+  backgroundImageUrl: "Imagen de fondo",
+};
+const PROFILE_FIELDS = ["businessName", "businessDescription", "logoIconUrl", "logoHorizontalUrl", "socialNetworks"];
+
 const modeLabel = (mode) => (MODES[mode] ? `${MODES[mode]} (\`${mode}\`)` : String(mode));
 const nameKey = (saved, id) => `${saved}:${id}`;
 
@@ -83,41 +117,63 @@ function canonical(value) {
 }
 const sameBlock = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 
-function checkCatalogChange({ method, url, body }) {
-  const request = `${method} ${url.split("?")[0].replace(/\/+$/, "")}`;
-  if (request === "PATCH /api/catalog/display-mode") {
-    if (!isObject(body) || !MODES[body.displayMode]) {
-      fail(`displayMode must be one of: ${Object.keys(MODES).join(", ")}.`);
-    }
-    return;
-  }
-  if (request === "PATCH /api/settings/branding") {
-    const fields = isObject(body) ? Object.keys(body) : [];
-    if (fields.length !== 1 || typeof body.businessDescription !== "string") {
-      fail('The body must be {"businessDescription":"..."}: it is the only field an api key can change there.');
-    }
-    if (body.businessDescription.trim().length > MAX_DESCRIPTION) {
-      fail(`businessDescription can have up to ${MAX_DESCRIPTION} characters.`);
-    }
-    return;
-  }
-  if (request !== "PUT /api/catalog/segments") {
-    fail(
-      "The catalog page only has PATCH /api/catalog/display-mode, PUT /api/catalog/segments " +
-        "and PATCH /api/settings/branding.",
-    );
-  }
-  if (!isObject(body) || !Array.isArray(body.segments) || !body.segments.every(isObject)) {
-    fail('The body must be {"segments":[...]}, with every block of the page.');
-  }
-  for (const block of body.segments) {
+// Each check returns what is wrong, or nothing. They are only the ones that
+// avoid a surprise: the API validates the rest.
+const checkText = (value) => (typeof value === "string" ? "" : "must be a text");
+
+const REQUESTS = {
+  "PATCH /api/catalog": {
+    displayMode: (value) => (MODES[value] ? "" : `must be one of: ${Object.keys(MODES).join(", ")}`),
+    segments: checkBlocks,
+    stackColors: (value) => (isObject(value) ? "" : 'must be an object, for example {"primary":"#132660"}'),
+    showSearchBar: (value) => (typeof value === "boolean" ? "" : "must be true or false"),
+    productItemDesign: checkText,
+    headerDesign: checkText,
+  },
+  "PATCH /api/catalog/profile": {
+    businessName: checkText,
+    businessDescription: (value) =>
+      checkText(value) || (value.trim().length > MAX_DESCRIPTION ? `can have up to ${MAX_DESCRIPTION} characters` : ""),
+    logoIconUrl: checkText,
+    logoHorizontalUrl: checkText,
+    socialNetworks: (value) =>
+      Array.isArray(value) && value.every((item) => isObject(item) && item.network && item.url)
+        ? ""
+        : 'must be the whole list: [{"network":"instagram","url":"https://..."}]',
+  },
+};
+
+function checkBlocks(blocks) {
+  if (!Array.isArray(blocks) || !blocks.every(isObject)) return "must be a list with every block of the page";
+  for (const block of blocks) {
     const reference = REFERENCES[block.type];
     if (reference && !Array.isArray(block[reference.saved])) {
-      fail(
-        `A "${block.type}" block needs ${reference.saved}: blocks are not saved as the API reads them.\n` +
-          "See references/catalogo.md in the tucatalogo-api skill.",
+      return (
+        `has a "${block.type}" block without ${reference.saved}: blocks are not saved as the API reads them.\n` +
+        "See references/catalogo.md in the tucatalogo-api skill"
       );
     }
+  }
+  return "";
+}
+
+function checkCatalogChange({ method, url, body }) {
+  const request = `${method} ${url.split("?")[0].replace(/\/+$/, "")}`;
+  const fields = REQUESTS[request];
+  if (!fields) fail(`The catalog page only has ${Object.keys(REQUESTS).join(" and ")}.`);
+  const sent = isObject(body) ? Object.entries(body) : [];
+  if (!sent.length) fail(`The body needs at least one of: ${Object.keys(fields).join(", ")}.`);
+  for (const [field, value] of sent) {
+    if (!fields[field]) {
+      const other = Object.keys(REQUESTS).find((name) => REQUESTS[name][field]);
+      fail(
+        other
+          ? `${field} is saved with ${other}.`
+          : `${request} does not accept ${field}. It accepts: ${Object.keys(fields).join(", ")}.`,
+      );
+    }
+    const problem = fields[field](value);
+    if (problem) fail(`${field} ${problem}.`);
   }
 }
 
@@ -146,11 +202,11 @@ function readCatalog(callApi, tenant) {
       names[nameKey(reference.saved, item[reference.key])] = item[reference.label];
     }
   }
-  const { displayMode, businessDescription } = page.data;
-  return {
-    data: { displayMode, businessDescription: businessDescription || "", segments: segments.map(toStored) },
-    names,
-  };
+  const data = { segments: segments.map(toStored) };
+  for (const field of FIELDS_READ) {
+    if (page.data[field] !== undefined && page.data[field] !== null) data[field] = page.data[field];
+  }
+  return { data, names };
 }
 
 function readCatalogUrl(callApi, tenant) {
@@ -215,48 +271,67 @@ function previewBlocks(before, after, names, markdownTable) {
   return rows.length ? `${intro}\n\n${markdownTable(["#", "Bloque", "Contenido", "Cambio"], rows)}` : intro;
 }
 
+function showValue(field, value) {
+  if (value === undefined || value === null || value === "") return "(vacío)";
+  if (typeof value === "boolean") return value ? "Sí" : "No";
+  if (field === "socialNetworks") return value.map(({ network, url }) => `${network}: ${url}`).join("<br>") || "(vacío)";
+  return oneLine(value);
+}
+
+// Before and after of the simple fields. Colors are sent one by one: the ones
+// that are not sent stay as they are.
+function fieldRows(page, body) {
+  const rows = [];
+  const add = (label, field, from, to) => {
+    const [before, after] = [showValue(field, from), showValue(field, to)];
+    rows.push([label, before, before === after ? "ya está así" : after]);
+  };
+  for (const [field, value] of Object.entries(body)) {
+    if (field === "stackColors") {
+      for (const [color, to] of Object.entries(value)) {
+        add(COLORS[color] || color, color, (page.stackColors || {})[color], to);
+      }
+    } else if (LABELS[field]) {
+      add(LABELS[field], field, page[field], value);
+    }
+  }
+  return rows;
+}
+
 function previewCatalog(items, markdownTable) {
   const parts = [];
-  let { displayMode, businessDescription, segments } = items[0].before;
+  let page = items[0].before;
   for (const { body, names } of items) {
     if (body.displayMode) {
-      const from = displayMode;
-      displayMode = body.displayMode;
+      const [from, to] = [page.displayMode, body.displayMode];
       parts.push(
-        from === displayMode
+        from === to
           ? `**Modo:** ya está en ${modeLabel(from)}`
-          : `**Modo:** de ${modeLabel(from)} a ${modeLabel(displayMode)}`,
+          : `**Modo:** de ${modeLabel(from)} a ${modeLabel(to)}`,
       );
-      if (!LINKS_ONLY_MODES.includes(from) && LINKS_ONLY_MODES.includes(displayMode)) {
+      // With blocks in the same request, the API keeps those.
+      if (!body.segments && !LINKS_ONLY_MODES.includes(from) && LINKS_ONLY_MODES.includes(to)) {
         parts.push(
-          `⚠️ **Se quitan los bloques que tiene hoy la página (${segments.length})**: ` +
+          `⚠️ **Se quitan los bloques que tiene hoy la página (${page.segments.length})**: ` +
             "este modo deja uno solo, con los enlaces del negocio.",
         );
-        segments = [];
+        page = { ...page, segments: [] };
       }
     }
-    if ("businessDescription" in body) {
-      const text = body.businessDescription.trim();
-      parts.push(
-        text === businessDescription
-          ? "**Descripción:** ya está así"
-          : `**Descripción del negocio**\n\n${markdownTable(
-              ["Antes", "Después"],
-              [[oneLine(businessDescription) || "(vacío)", oneLine(text) || "(vacío)"]],
-            )}`,
-      );
-      businessDescription = text;
-    }
-    if (body.segments) {
-      parts.push(previewBlocks(segments, body.segments, names, markdownTable));
-      segments = body.segments;
-    }
+    const rows = fieldRows(page, body);
+    if (rows.length) parts.push(markdownTable(["Campo", "Antes", "Después"], rows));
+    if (body.segments) parts.push(previewBlocks(page.segments, body.segments, names, markdownTable));
+    page = { ...page, ...body, stackColors: { ...page.stackColors, ...body.stackColors } };
   }
-  if (items.some(({ body }) => body.displayMode || body.segments)) {
+  const fields = items.flatMap(({ body }) => Object.keys(body));
+  if (fields.includes("businessName")) {
+    parts.push("⚠️ El nombre del negocio también sale en los avisos de los pedidos.");
+  }
+  if (fields.some((field) => !PROFILE_FIELDS.includes(field))) {
     parts.push("Para volver a como estaba: portal, **Mi catálogo → Editor de catálogo → Historial de versiones**.");
   }
-  if (items.some(({ body }) => "businessDescription" in body)) {
-    parts.push("La descripción no queda en el historial de versiones: para devolverla hay que escribir otra vez la de antes.");
+  if (fields.some((field) => PROFILE_FIELDS.includes(field))) {
+    parts.push("El perfil del negocio no queda en el historial de versiones: para devolverlo hay que escribir otra vez lo de antes.");
   }
   return parts.join("\n\n");
 }

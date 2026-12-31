@@ -113,8 +113,9 @@ Funciona en dos pasos:
 También cambia **la página de tu catálogo**, la que armas con bloques:
 `tunegocio.tucatalogo.co` o, en un ecommerce a la medida, `tutienda.com/go`
 (no la página de inicio). Antes de aprobar ves cómo queda, bloque por bloque:
-qué es nuevo, qué cambia, qué se mueve y qué se quita. También cambia la
-descripción del negocio, el texto del encabezado.
+qué es nuevo, qué cambia, qué se mueve y qué se quita. También cambia los
+colores, el encabezado, las tarjetas de producto y el buscador, y el perfil del
+negocio: nombre, descripción, logos y redes.
 
 Puede llevar varios cambios a la vez si son del mismo tipo, por ejemplo el
 precio de 40 productos. Todas las opciones:

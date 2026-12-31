@@ -36,13 +36,14 @@ Options:
   --without-before     Go ahead even if the current data cannot be read
   --yes                Make the change
 
-The catalog page (blocks, display mode and description; /go in a custom ecommerce) is
-saved by parts. The blocks are saved whole: send every block, not only the
-ones that change.
-  PATCH /api/catalog/display-mode {"displayMode":"segments"}
-  PUT /api/catalog/segments {"segments":[...]}
-  PATCH /api/settings/branding {"businessDescription":"..."}
-They can go in one list: mode, blocks and description, in that order.
+The catalog page (/go in a custom ecommerce) has two requests. Send only the
+fields that change; the ones not sent stay as they are.
+  PATCH /api/catalog           design: displayMode, segments, stackColors,
+                               showSearchBar, productItemDesign, headerDesign
+  PATCH /api/catalog/profile   businessName, businessDescription, logoIconUrl,
+                               logoHorizontalUrl, socialNetworks
+Two fields are lists that are saved whole, with the items that do not change
+too: segments and socialNetworks. Both requests can go in one list.
 
 In a list, one failure does not stop the rest. It stops after 3 failures
 in a row, or when the api key is rejected.`;
@@ -154,7 +155,7 @@ for (const [i, item] of items.entries()) {
   }
   failuresInARow = item.status === "ok" ? 0 : failuresInARow + 1;
   const keyRejected = [401, 403].includes(item.response.status);
-  // The blocks depend on the mode: if one fails, the next no longer applies.
+  // It is one page: if a part fails, the rest was approved with it.
   const pageFailed = entity === "catalog" && item.status !== "ok";
   if (keyRejected || pageFailed || failuresInARow >= MAX_FAILURES_IN_A_ROW) {
     for (const later of items.slice(i + 1)) later.status = "not attempted";
