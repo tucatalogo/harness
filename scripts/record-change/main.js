@@ -36,11 +36,13 @@ Options:
   --without-before     Go ahead even if the current data cannot be read
   --yes                Make the change
 
-The catalog page (blocks and display mode; /go in a custom ecommerce) is
-saved whole: send every block, not only the ones that change.
+The catalog page (blocks, display mode and description; /go in a custom ecommerce) is
+saved by parts. The blocks are saved whole: send every block, not only the
+ones that change.
   PATCH /api/catalog/display-mode {"displayMode":"segments"}
   PUT /api/catalog/segments {"segments":[...]}
-Both can go in one list, the mode first.
+  PATCH /api/settings/branding {"businessDescription":"..."}
+They can go in one list: mode, blocks and description, in that order.
 
 In a list, one failure does not stop the rest. It stops after 3 failures
 in a row, or when the api key is rejected.`;

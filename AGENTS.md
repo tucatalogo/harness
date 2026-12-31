@@ -96,13 +96,16 @@ dentro de ella.
    página, toma el SKU y consulta `GET /api/products?sku=<sku>`. Revisa
    que el nombre coincida y que la página sea del tenant en el que estás
    trabajando.
-4. **La página del catálogo** (bloques, banners, carruseles, modo): en Tu
+4. **La página del catálogo** (bloques, modo, descripción): en Tu
    Catálogo es `<tenant>.tucatalogo.co`; en un ecommerce a la medida es
    siempre `/go` del dominio propio, nunca su página de inicio. Lee antes
    `references/catalogo.md` de la skill `tucatalogo-api`.
    - `PUT /api/catalog/segments` reemplaza todo: envía todos los bloques,
      también los que no cambian y con su `id`.
-   - Si además cambia el modo, van los dos en una lista, primero el modo.
+   - La descripción del negocio (el texto del encabezado) se cambia con
+     `PATCH /api/settings/branding`. No queda en el historial de versiones.
+   - Si cambia más de una cosa, van en una lista: modo, bloques y
+     descripción, en ese orden.
 
 ## Reglas
 

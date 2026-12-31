@@ -7,6 +7,7 @@ const { fail, isObject, oneLine } = require("./change");
 
 const MAX_PRODUCT_LOOKUPS = 60;
 const MAX_TEXT = 100;
+const MAX_DESCRIPTION = 500;
 const MODES = { feed: "Feed", catalog: "Catálogo", segments: "Bloques", mix: "Mixto" };
 // Modes that only take a couple of link blocks: getting there from another
 // mode makes the API drop the blocks.
@@ -90,8 +91,21 @@ function checkCatalogChange({ method, url, body }) {
     }
     return;
   }
+  if (request === "PATCH /api/settings/branding") {
+    const fields = isObject(body) ? Object.keys(body) : [];
+    if (fields.length !== 1 || typeof body.businessDescription !== "string") {
+      fail('The body must be {"businessDescription":"..."}: it is the only field an api key can change there.');
+    }
+    if (body.businessDescription.trim().length > MAX_DESCRIPTION) {
+      fail(`businessDescription can have up to ${MAX_DESCRIPTION} characters.`);
+    }
+    return;
+  }
   if (request !== "PUT /api/catalog/segments") {
-    fail("The catalog page only has PATCH /api/catalog/display-mode and PUT /api/catalog/segments.");
+    fail(
+      "The catalog page only has PATCH /api/catalog/display-mode, PUT /api/catalog/segments " +
+        "and PATCH /api/settings/branding.",
+    );
   }
   if (!isObject(body) || !Array.isArray(body.segments) || !body.segments.every(isObject)) {
     fail('The body must be {"segments":[...]}, with every block of the page.');
@@ -132,7 +146,11 @@ function readCatalog(callApi, tenant) {
       names[nameKey(reference.saved, item[reference.key])] = item[reference.label];
     }
   }
-  return { data: { displayMode: page.data.displayMode, segments: segments.map(toStored) }, names };
+  const { displayMode, businessDescription } = page.data;
+  return {
+    data: { displayMode, businessDescription: businessDescription || "", segments: segments.map(toStored) },
+    names,
+  };
 }
 
 function readCatalogUrl(callApi, tenant) {
@@ -199,7 +217,7 @@ function previewBlocks(before, after, names, markdownTable) {
 
 function previewCatalog(items, markdownTable) {
   const parts = [];
-  let { displayMode, segments } = items[0].before;
+  let { displayMode, businessDescription, segments } = items[0].before;
   for (const { body, names } of items) {
     if (body.displayMode) {
       const from = displayMode;
@@ -217,12 +235,29 @@ function previewCatalog(items, markdownTable) {
         segments = [];
       }
     }
+    if ("businessDescription" in body) {
+      const text = body.businessDescription.trim();
+      parts.push(
+        text === businessDescription
+          ? "**Descripción:** ya está así"
+          : `**Descripción del negocio**\n\n${markdownTable(
+              ["Antes", "Después"],
+              [[oneLine(businessDescription) || "(vacío)", oneLine(text) || "(vacío)"]],
+            )}`,
+      );
+      businessDescription = text;
+    }
     if (body.segments) {
       parts.push(previewBlocks(segments, body.segments, names, markdownTable));
       segments = body.segments;
     }
   }
-  parts.push("Para volver a como estaba: portal, **Mi catálogo → Editor de catálogo → Historial de versiones**.");
+  if (items.some(({ body }) => body.displayMode || body.segments)) {
+    parts.push("Para volver a como estaba: portal, **Mi catálogo → Editor de catálogo → Historial de versiones**.");
+  }
+  if (items.some(({ body }) => "businessDescription" in body)) {
+    parts.push("La descripción no queda en el historial de versiones: para devolverla hay que escribir otra vez la de antes.");
+  }
   return parts.join("\n\n");
 }
 
