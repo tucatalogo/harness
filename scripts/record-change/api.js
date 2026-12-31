@@ -52,9 +52,8 @@ function callApi(tenant, method, url, body) {
     );
   }
   if (method !== "GET") args.push("--yes");
-  const env = { ...process.env };
   // Pin the CSV, so tc-api.sh cannot pick a different tenant.
-  if (tenant.file) env.TUCATALOGO_CREDENTIALS = tenant.file;
+  const env = { ...process.env, TUCATALOGO_CREDENTIALS: tenant.file };
   const run = spawnSync(findBash(), args, { env, encoding: "utf8", maxBuffer: 1 << 28 });
   const output = run.stdout || "";
   const match = output.match(/\n\[HTTP (\d{3})\]\s*$/);

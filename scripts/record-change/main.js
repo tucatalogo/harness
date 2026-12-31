@@ -10,7 +10,7 @@ const { describeTarget, fail, isObject, oneLine } = require("./change");
 const { parseArgs, readChanges } = require("./input");
 const { defaultTitle, renderPreview, renderSummary } = require("./preview");
 const { createRecordFile, renderRecord } = require("./record");
-const { loadEnvFile, resolveTenant } = require("./tenant");
+const { resolveTenant } = require("./tenant");
 
 const MAX_FAILURES_IN_A_ROW = 3;
 const HELP = `Makes ONE request to a tenant and records it in
@@ -56,7 +56,6 @@ const changes = readChanges(options);
 
 // From here on, paths are relative to the root of the repo.
 process.chdir(path.join(__dirname, "..", ".."));
-loadEnvFile();
 checkTools();
 
 const targets = changes.map(describeTarget);

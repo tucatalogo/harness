@@ -22,12 +22,12 @@ empezar, revisa en silencio y luego explica en pocas líneas, sin jerga:
 1. **Tipo de negocio**: si hay credenciales (paso 3), cada negocio dice el
    suyo por la URL de su API: `https://api.tucatalogo.co` es Tu Catálogo;
    cualquier otra, un ecommerce a la medida. Si no hay credenciales, busca
-   `TUCATALOGO_PLATAFORMA` con `grep '^TUCATALOGO_PLATAFORMA=' .env` (solo
-   esa línea: `.env` puede tener llaves). Si tampoco está, pregúntale una
-   sola vez: "¿Tu tienda está en tucatalogo.co o es un ecommerce a la
-   medida con dominio propio?", y guarda la respuesta en `.env` como
+   `TUCATALOGO_PLATAFORMA` con `grep '^TUCATALOGO_PLATAFORMA=' .env`. Si
+   tampoco está, pregúntale una sola vez: "¿Tu tienda está en tucatalogo.co
+   o es un ecommerce a la medida con dominio propio?", y guarda la
+   respuesta en `.env` como
    `TUCATALOGO_PLATAFORMA=tucatalogo` o `TUCATALOGO_PLATAFORMA=ecommerce`
-   (crea el archivo si no existe, sin tocar otras líneas). De eso depende
+   (crea el archivo si no existe; ahí nunca van llaves). De eso depende
    qué wiki usas y qué temas aplican.
 2. **Skills**: si no están instaladas (no ves `armar-catalogo`,
    `tucatalogo-api` ni `tucatalogo-ayuda`), pídele que corra
@@ -64,7 +64,8 @@ seguir.
 
 - Cada negocio es un CSV del portal, sin editar, dentro de `credentials/`
   (cualquier nombre `.csv`). El CSV trae el id, la api key, la URL de la
-  API y el nombre del negocio. Ver
+  API y el nombre del negocio. Es la única fuente de credenciales: no se
+  leen de `.env` ni de variables de entorno. Ver
   [credentials/README.md](credentials/README.md).
 - Puede haber varios negocios. `tc-api.sh negocios` los lista; usa el que
   el usuario nombre con `TUCATALOGO_NEGOCIO=<nombre>`, y si no nombra

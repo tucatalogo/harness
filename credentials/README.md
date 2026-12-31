@@ -37,11 +37,10 @@ Pon un CSV por negocio en esta misma carpeta y dile a la IA en cuál
 trabajar, por ejemplo: "muéstrame las líneas de Titín". Si no le dices, te
 pregunta.
 
-## CSV descargado antes
+## Si dice que el CSV no trae la URL de la API
 
-Un CSV viejo (solo `tenantId,apiKey`) sigue sirviendo con tucatalogo.co.
-Si tu negocio está en otra plataforma, crea una api key nueva para bajar
-el CSV completo, o define `TUCATALOGO_API_URL` en `.env`.
+Es un CSV de una versión anterior del portal. Crea una api key nueva y
+descarga su CSV.
 
 Más detalle en la guía de la skill:
 [credenciales](https://github.com/tucatalogo/skills/blob/main/skills/tucatalogo-api/references/credenciales.md).

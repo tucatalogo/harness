@@ -11,7 +11,7 @@ hablándole a la IA.
 | Qué | Para qué |
 |---|---|
 | Una IA que trabaje en carpetas (Claude Code, Codex, Cursor u otra) | Hablarle en vez de usar comandos |
-| [Node.js](https://nodejs.org) 20.12 o más nuevo | Instalar las skills y hacer cambios en tu tienda |
+| [Node.js](https://nodejs.org) 22.20 o más nuevo | Instalar las skills y hacer cambios en tu tienda |
 | [Git](https://git-scm.com), solo en Windows | Trae Bash, que usan las skills. En Mac y Linux ya viene |
 | Las skills de Tu Catálogo | Que la IA sepa usar tu catálogo (paso 2) |
 | Una api key | Solo para ver o cambiar los datos de tu tienda (paso 3) |
@@ -150,15 +150,11 @@ una tarea:
 ## Configuración
 
 No hace falta: el CSV trae todo, incluida la URL de la API de tu
-plataforma. Si quieres cambiar algo, copia `.env.example` a `.env`:
+plataforma. Las credenciales salen solo de ahí.
 
-| Variable | Para qué | Por defecto |
-|---|---|---|
-| `TUCATALOGO_NEGOCIO` | Negocio a usar si hay varios CSV | la IA te pregunta |
-| `TUCATALOGO_CREDENTIALS` | Usar solo este CSV | todos los de `credentials/` |
-| `TUCATALOGO_TENANT_ID` | Id de tu negocio, en vez del CSV | del CSV |
-| `TUCATALOGO_API_KEY` | Tu api key, en vez del CSV | del CSV |
-| `TUCATALOGO_API_URL` | API, solo si el CSV no la trae | `https://api.tucatalogo.co` |
+Si aún no tienes un CSV, la IA te pregunta una vez si tu tienda está en
+tucatalogo.co o es un ecommerce a la medida, y lo guarda en `.env` como
+`TUCATALOGO_PLATAFORMA`. Es lo único que va en ese archivo.
 
 `credentials/` y `.env` nunca se suben a GitHub.
 

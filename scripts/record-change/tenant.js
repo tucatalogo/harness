@@ -2,14 +2,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { parseEnv } = require("util");
 const { fail, normalize } = require("./change");
-
-// tc-api.sh gives .env priority over the environment: do the same, so both
-// resolve the same tenant.
-function loadEnvFile() {
-  if (fs.existsSync(".env")) Object.assign(process.env, parseEnv(fs.readFileSync(".env", "utf8")));
-}
 
 // Reads id, URL and name. The api key column is skipped on purpose.
 function readCredentials(file) {
@@ -21,27 +14,19 @@ function readCredentials(file) {
 }
 
 function resolveTenant(wanted) {
-  const env = process.env;
-  let tenants;
-  if (env.TUCATALOGO_TENANT_ID && env.TUCATALOGO_API_KEY) {
-    tenants = [{ id: env.TUCATALOGO_TENANT_ID, name: "", url: "" }];
-  } else if (env.TUCATALOGO_CREDENTIALS) {
-    tenants = [readCredentials(env.TUCATALOGO_CREDENTIALS)];
-  } else {
-    const files = fs.existsSync("credentials") ? fs.readdirSync("credentials") : [];
-    tenants = files.filter((f) => f.endsWith(".csv")).map((f) => readCredentials(`credentials/${f}`));
-  }
+  const files = fs.existsSync("credentials") ? fs.readdirSync("credentials") : [];
+  const tenants = files.filter((f) => f.endsWith(".csv")).map((f) => readCredentials(`credentials/${f}`));
   if (!tenants.length) fail("No credentials: copy the CSV from the portal to credentials/.");
 
   const matches = (needle) =>
     tenants.filter(
       (t) =>
         t.id === needle ||
-        normalize(`${t.name} ${t.file ? path.basename(t.file, ".csv") : ""}`).includes(normalize(needle)),
+        normalize(`${t.name} ${path.basename(t.file, ".csv")}`).includes(normalize(needle)),
     );
   let found = tenants;
   if (wanted) found = matches(wanted);
-  else if (tenants.length > 1 && env.TUCATALOGO_NEGOCIO) found = matches(env.TUCATALOGO_NEGOCIO);
+  else if (tenants.length > 1 && process.env.TUCATALOGO_NEGOCIO) found = matches(process.env.TUCATALOGO_NEGOCIO);
   if (found.length !== 1) {
     const list = tenants.map((t) => `  ${t.name}  (${t.id})`).join("\n");
     fail(`Choose exactly one tenant with --tenant <id|name>:\n${list}`);
@@ -49,9 +34,11 @@ function resolveTenant(wanted) {
 
   const tenant = found[0];
   if (!/^[\w-]+$/.test(tenant.id)) fail("The tenant id is missing or not valid.");
-  const url = tenant.url || env.TUCATALOGO_API_URL || "https://api.tucatalogo.co";
-  tenant.stack = new URL(url).hostname.replace(/^api\./, "").split(".")[0];
+  if (!tenant.url.startsWith("https://")) {
+    fail(`${tenant.file} has no valid API URL: create a new api key in the portal and download its CSV.`);
+  }
+  tenant.stack = new URL(tenant.url).hostname.replace(/^api\./, "").split(".")[0];
   return tenant;
 }
 
-module.exports = { loadEnvFile, resolveTenant };
+module.exports = { resolveTenant };
